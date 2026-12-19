@@ -1,0 +1,10 @@
+{
+  "name": "DS Multimedia Cockpit",
+  "description": "Launcher multimídia automotivo horizontal com 8 faces deslizantes, painel DS, velocímetro, player de música e vídeo, mapa e gavetas de aplicativos.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,345 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Chakra Petch', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #000000;
+    color: #f8fafc;
+    font-family: var(--font-sans);
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-hud {
+  font-family: var(--font-display);
+}
+
+.font-mono-hud {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quilted dark leather fallback pattern matching DS interior texture */
+.bg-ds-quilted {
+  background-color: #0d0e11;
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(0, 0, 0, 0.45) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(255, 255, 255, 0.015) 25%, #0d0e11 25%);
+  background-position: 24px 0, 24px 0, 0 0, 0 0;
+  background-size: 48px 48px;
+}
+
+/* Crimson HUD text glow */
+.text-glow-crimson {
+  text-shadow: 0 0 18px rgba(255, 42, 42, 0.55), 0 0 40px rgba(239, 35, 60, 0.25);
+}
+
+/* Cyan media player glow */
+.glow-cyan {
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.55), inset 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+/* Crimson app slot outline */
+.slot-crimson {
+  border: 1.5px solid rgba(220, 38, 38, 0.82);
+  box-shadow: 0 0 12px rgba(220, 38, 38, 0.16), inset 0 0 14px rgba(0, 0, 0, 0.65);
+}
+
+.slot-crimson:hover {
+  border-color: rgba(248, 113, 113, 0.95);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.35), inset 0 0 12px rgba(239, 68, 68, 0.12);
+}
+
+/* Hide scrollbars cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes roadDashFlow {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-road-flow {
+  animation: roadDashFlow 1.1s linear infinite;
+}
+
+@keyframes dsCinemaEmblem {
+  0% {
+    transform: perspective(1250px) translate3d(-6px, 4px, -65px) scale(0.89) rotateX(3.2deg) rotateY(-5.5deg);
+    filter: brightness(0.92) contrast(1.06);
+  }
+  30% {
+    transform: perspective(1250px) translate3d(2px, -2px, 18px) scale(1.01) rotateX(0.4deg) rotateY(1.8deg);
+    filter: brightness(1.05) contrast(1.08);
+  }
+  60% {
+    transform: perspective(1250px) translate3d(6px, -4px, 86px) scale(1.1) rotateX(-2.4deg) rotateY(4.8deg);
+    filter: brightness(1.1) contrast(1.1);
+  }
+  85% {
+    transform: perspective(1250px) translate3d(-2px, 1px, 24px) scale(1.02) rotateX(1.2deg) rotateY(-2.2deg);
+    filter: brightness(1.0) contrast(1.06);
+  }
+  100% {
+    transform: perspective(1250px) translate3d(-6px, 4px, -65px) scale(0.89) rotateX(3.2deg) rotateY(-5.5deg);
+    filter: brightness(0.92) contrast(1.06);
+  }
+}
+
+@keyframes dsCinemaBackdrop {
+  0% {
+    transform: scale(1.22) translate3d(1.5%, -1%, 0) rotateZ(-0.9deg);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.5%, 1%, 0) rotateZ(0.9deg);
+  }
+  100% {
+    transform: scale(1.22) translate3d(1.5%, -1%, 0) rotateZ(-0.9deg);
+  }
+}
+
+@keyframes dsCinemaFlare {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scaleX(0.75) translateY(0px);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scaleX(1.18) translateY(-2px);
+  }
+}
+
+@keyframes dsCinemaSweep {
+  0% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.42;
+  }
+  45% {
+    transform: translateX(170%) skewX(-24deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(170%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes dsCinemaDust {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate3d(14px, -18px, 0) scale(1.25);
+    opacity: 0.55;
+  }
+}
+
+.animate-ds-cinema-emblem {
+  animation: dsCinemaEmblem 16s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform, filter;
+}
+
+.animate-ds-cinema-bg {
+  animation: dsCinemaBackdrop 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-ds-cinema-flare {
+  animation: dsCinemaFlare 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ds-cinema-sweep {
+  animation: dsCinemaSweep 8.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ds-cinema-dust {
+  animation: dsCinemaDust 10s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Automatic Vertical & Horizontal stage scaling for DS Cockpit bezel & Capa 9 showcase */
+.cockpit-stage {
+  width: 100%;
+  max-width: 1640px;
+  transform: scale(1.18);
+  transform-origin: 50% 51%;
+}
+
+.is-portrait .cockpit-stage {
+  width: 174%;
+  max-width: none;
+  transform: scale(1);
+  transform-origin: 50% 50%;
+}
+
+.page9-stage {
+  width: 100%;
+  max-width: 1640px;
+  transform: scale(1.16);
+  transform-origin: 50% 52%;
+}
+
+.is-portrait .page9-stage {
+  width: 164%;
+  max-width: none;
+  transform: scale(1);
+  transform-origin: 50% 54%;
+}
+
+@keyframes ds5WheelSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.animate-ds5-wheel {
+  animation: ds5WheelSpin 0.42s linear infinite;
+  will-change: transform;
+}
+
+@keyframes ds5EngineIdle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+.animate-ds5-idle {
+  animation: ds5EngineIdle 0.28s ease-in-out infinite;
+}
+
+@keyframes ds10CinemaCar {
+  0% {
+    transform: perspective(1250px) translate3d(2.4%, 1.5px, -18px) scale(0.95) rotateY(-2.2deg);
+  }
+  38% {
+    transform: perspective(1250px) translate3d(-1%, -1.5px, 28px) scale(1.05) rotateY(1deg);
+  }
+  70% {
+    transform: perspective(1250px) translate3d(-2.6%, 0.5px, 54px) scale(1.09) rotateY(2.2deg);
+  }
+  100% {
+    transform: perspective(1250px) translate3d(2.4%, 1.5px, -18px) scale(0.95) rotateY(-2.2deg);
+  }
+}
+
+@keyframes ds10StreakFlow {
+  0% {
+    transform: translateX(-35%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(135%);
+    opacity: 0;
+  }
+}
+
+@keyframes ds10RoadRush {
+  0% {
+    transform: translateX(-35%);
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(135%);
+    opacity: 0.2;
+  }
+}
+
+@keyframes ds10BeamPulse {
+  0%,
+  100% {
+    opacity: 0.58;
+    transform: scaleX(0.96);
+  }
+  50% {
+    opacity: 0.94;
+    transform: scaleX(1.05);
+  }
+}
+
+.animate-ds10-car {
+  animation: ds10CinemaCar 15s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.animate-ds10-wheel {
+  animation: ds5WheelSpin 0.58s linear infinite;
+  will-change: transform;
+}
+
+.animate-ds10-streak {
+  animation: ds10StreakFlow 2.1s linear infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ds10-road {
+  animation: ds10RoadRush 1.25s linear infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ds10-beam {
+  animation: ds10BeamPulse 4.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
