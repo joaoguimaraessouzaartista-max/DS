@@ -22,26 +22,30 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Instalar SDK 35 e Build Tools
-        run: yes | sdkmanager "platforms;android-35" "build-tools;35.0.0" >/dev/null || true
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Configurar Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Construir interface web offline
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+          mkdir -p android-kotlin/app/src/main/assets/www
+          cp -R dist/. android-kotlin/app/src/main/assets/www/
 
       - name: Configurar Gradle 8.10.2
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
 
-      - name: Compilar APK instalavel (100% offline)
+      - name: Compilar APK instalavel
         run: |
-          if [ -f "settings.gradle.kts" ]; then
-            PROJECT_DIR="."
-          elif [ -f "android-kotlin/settings.gradle.kts" ]; then
-            PROJECT_DIR="android-kotlin"
-          else
-            echo "Erro: settings.gradle.kts nao encontrado."
-            exit 1
-          fi
-          gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
+          gradle -p android-kotlin assembleDebug --stacktrace
           mkdir -p apk-output
-          cp "$PROJECT_DIR"/app/build/outputs/apk/debug/app-debug.apk apk-output/DS-Cockpit-offline.apk
+          cp android-kotlin/app/build/outputs/apk/debug/app-debug.apk apk-output/DS-Cockpit-offline.apk
 
       - name: Disponibilizar APK para baixar no celular
         uses: actions/upload-artifact@v4
