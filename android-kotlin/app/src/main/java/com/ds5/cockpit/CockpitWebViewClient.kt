@@ -1,7 +1,6 @@
 package com.ds5.cockpit
 
 import android.content.Context
-import android.content.Intent
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -54,33 +53,11 @@ class CockpitWebViewClient(
         view: WebView,
         request: WebResourceRequest
     ): Boolean {
-        val uri = request.url ?: return false
-        val scheme = uri.scheme?.lowercase(Locale.ROOT).orEmpty()
+        val uri = request.url ?: return true
         val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
 
-        // Allow internal app asset and hosted app navigation inside WebView
-        if (host == assetHost || host.endsWith(".run.app")) {
-            return false
-        }
-
-        // Open external navigation apps (Google Maps, Waze, tel, mailto) natively on Android
-        val isExternalApp = scheme in setOf("geo", "waze", "tel", "mailto", "intent") ||
-            host.contains("google.com") && uri.path.orEmpty().startsWith("/maps") ||
-            host.contains("waze.com")
-
-        if (isExternalApp) {
-            return try {
-                val intent = Intent(Intent.ACTION_VIEW, uri).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(intent)
-                true
-            } catch (_: Exception) {
-                false
-            }
-        }
-
-        return false
+        // Allow strictly local bundled app assets inside WebView; block all external links
+        return host != assetHost
     }
 
     private fun serveAssetWithRangeSupport(

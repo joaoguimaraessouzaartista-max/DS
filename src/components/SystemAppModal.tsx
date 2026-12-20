@@ -3,7 +3,10 @@ import {
   Bluetooth,
   Camera,
   Check,
+  Copy,
   Delete,
+  Download,
+  Loader2,
   MessageSquare,
   Phone,
   Power,
@@ -39,6 +42,74 @@ export const SystemAppModal: React.FC<SystemAppModalProps> = ({
   const [fmFreq, setFmFreq] = useState(98.5);
   const [pairedDevice, setPairedDevice] = useState('Galaxy S24 Ultra');
   const [selectedWifi, setSelectedWifi] = useState('DS-Hotspot-5G');
+  const [zipStatus, setZipStatus] = useState<'idle' | 'downloading' | 'done' | 'error'>('idle');
+  const [zipProgress, setZipProgress] = useState<number>(0);
+  const [copiedZipLink, setCopiedZipLink] = useState(false);
+
+  const zipUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/DS-Cockpit-Android-Kotlin.zip`
+      : '/DS-Cockpit-Android-Kotlin.zip';
+
+  const handleDownloadZip = async () => {
+    if (zipStatus === 'downloading') return;
+    setZipStatus('downloading');
+    setZipProgress(0);
+    try {
+      const response = await fetch('/DS-Cockpit-Android-Kotlin.zip', {
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const total = Number(response.headers.get('content-length') || 0);
+      const reader = response.body?.getReader();
+      let blob: Blob;
+      if (reader) {
+        const chunks: Uint8Array<ArrayBuffer>[] = [];
+        let received = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) {
+            const copy = new Uint8Array(value.byteLength);
+            copy.set(value);
+            chunks.push(copy);
+            received += value.byteLength;
+            if (total > 0) {
+              setZipProgress(Math.min(99, Math.round((received / total) * 100)));
+            }
+          }
+        }
+        blob = new Blob(chunks, { type: 'application/zip' });
+      } else {
+        blob = await response.blob();
+      }
+
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = 'DS-Cockpit-Android-Kotlin.zip';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
+      setZipProgress(100);
+      setZipStatus('done');
+    } catch {
+      setZipStatus('error');
+    }
+  };
+
+  const handleCopyZipLink = async () => {
+    try {
+      await navigator.clipboard.writeText(zipUrl);
+      setCopiedZipLink(true);
+      window.setTimeout(() => setCopiedZipLink(false), 2500);
+    } catch {
+      setCopiedZipLink(false);
+    }
+  };
 
   if (!modal) return null;
 
@@ -408,20 +479,69 @@ export const SystemAppModal: React.FC<SystemAppModalProps> = ({
                 />
               </div>
               <PWAInstallButton variant="settings" />
-              <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/35">
-                <div>
-                  <p className="text-sm font-medium text-white">Baixar Pacote APK (Kotlin)</p>
-                  <p className="text-[11px] text-emerald-200/80">
-                    ZIP offline com vídeo, áudios, efeitos e projeto Android Studio
-                  </p>
+              <div className="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/35 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-medium text-white">Baixar Pacote APK (Kotlin)</p>
+                    <p className="text-[11px] text-emerald-200/80">
+                      ZIP offline (26 MB) com vídeo, áudios, fotos, velocímetro e GitHub Actions
+                    </p>
+                  </div>
                 </div>
-                <a
-                  href="/DS-Cockpit-Android-Kotlin.zip"
-                  download="DS-Cockpit-Android-Kotlin.zip"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer transition-colors shrink-0"
-                >
-                  <span>Baixar ZIP</span>
-                </a>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleDownloadZip()}
+                    disabled={zipStatus === 'downloading'}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-xs font-semibold text-white cursor-pointer transition-colors shrink-0"
+                  >
+                    {zipStatus === 'downloading' ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>{zipProgress > 0 ? `Baixando ${zipProgress}%` : 'Baixando...'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Baixar ZIP</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyZipLink()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white cursor-pointer transition-colors shrink-0"
+                  >
+                    {copiedZipLink ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-300" />
+                        <span>Link copiado</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copiar link</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {zipStatus === 'done' && (
+                  <p className="text-[11px] text-emerald-300">
+                    Arquivo pronto! Se o preview bloquear o download, use <strong>Copiar link</strong> e cole no Chrome do celular.
+                  </p>
+                )}
+                {zipStatus === 'error' && (
+                  <p className="text-[11px] text-amber-300">
+                    Não foi possível baixar dentro desta janela. Use <strong>Copiar link</strong> abaixo e abra direto no Chrome.
+                  </p>
+                )}
+
+                <div className="p-2 rounded-lg bg-black/50 border border-white/10 text-[10px] text-slate-300 break-all select-all font-mono-hud">
+                  {zipUrl}
+                </div>
               </div>
             </div>
           )}

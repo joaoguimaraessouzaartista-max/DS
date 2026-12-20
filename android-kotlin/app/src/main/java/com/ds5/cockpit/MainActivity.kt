@@ -30,11 +30,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : ComponentActivity() {
 
-    companion object {
-        // Fallback live URL when local dist/ assets are not yet copied into assets/www/
-        const val LIVE_APP_URL =
-            "https://ais-pre-zrw4ixvzjxfuxuo55y26gv-499708612298.us-east1.run.app"
-    }
+    // 100% local standalone APK — no external URL fallback
 
     private var webView: WebView? = null
     private var fullscreenOverlay: FrameLayout? = null
@@ -53,11 +49,7 @@ class MainActivity : ComponentActivity() {
             WebView.setWebContentsDebuggingEnabled(true)
         }
 
-        val startUrl = if (hasBundledWebAssets()) {
-            CockpitWebViewClient.LOCAL_ENTRY_URL
-        } else {
-            LIVE_APP_URL
-        }
+        val startUrl = CockpitWebViewClient.LOCAL_ENTRY_URL
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -83,13 +75,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun hasBundledWebAssets(): Boolean {
-        return try {
-            assets.list("www")?.contains("index.html") == true
-        } catch (_: Exception) {
-            false
-        }
-    }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun createConfiguredWebView(startUrl: String): WebView {

@@ -53,6 +53,7 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 32 * 1024 * 1024,
+          navigateFallbackDenylist: [/\.zip$/i],
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,webp,svg,mp3,wav,woff,woff2}'],
           runtimeCaching: [
             {
@@ -134,6 +135,32 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
+        },
+      },
+      // Ensure .zip files trigger an explicit attachment download in dev/preview browsers.
+      {
+        name: 'force-zip-download-header',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const reqUrl = (req.url || '').split('?')[0];
+            if (reqUrl.toLowerCase().endsWith('.zip')) {
+              const filename = path.basename(reqUrl);
+              res.setHeader('Content-Type', 'application/zip');
+              res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+            }
+            next();
+          });
+        },
+        configurePreviewServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const reqUrl = (req.url || '').split('?')[0];
+            if (reqUrl.toLowerCase().endsWith('.zip')) {
+              const filename = path.basename(reqUrl);
+              res.setHeader('Content-Type', 'application/zip');
+              res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+            }
+            next();
+          });
         },
       },
     ],
